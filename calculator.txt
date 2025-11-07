@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Multilingual Smart Calculator</title>
+<style>
+body { font-family: Arial; text-align: center; margin-top: 50px; background-color: #f0f0f0; transition: background-color 0.3s; }
+#calculator { width: 320px; margin: auto; }
+input[type="text"] { width: 100%; height: 40px; font-size: 20px; text-align: right; }
+button { width: 70px; height: 40px; font-size: 18px; margin: 5px; }
+.dark-mode { background-color: #222; color: white; }
+.dark-mode input, .dark-mode button { background-color: #333; color: white; border: 1px solid #555; }
+</style>
+</head>
+<body>
+<h2>Multilingual Smart Calculator</h2>
+<button onclick="toggleDarkMode()">🌗 Toggle Dark Mode</button>
+<br><br>
+<div id="calculator">
+<input type="text" id="display" disabled>
+<br>
+<button onclick="clearDisplay()">C</button>
+<button onclick="appendValue('/')">÷</button>
+<button onclick="appendValue('*')">×</button>
+<button onclick="appendValue('-')">−</button><br>
+<button onclick="appendValue('7')">7</button>
+<button onclick="appendValue('8')">8</button>
+<button onclick="appendValue('9')">9</button>
+<button onclick="appendValue('+')">+</button><br>
+<button onclick="appendValue('4')">4</button>
+<button onclick="appendValue('5')">5</button>
+<button onclick="appendValue('6')">6</button>
+<button onclick="calculate()">=</button><br>
+<button onclick="appendValue('1')">1</button>
+<button onclick="appendValue('2')">2</button>
+<button onclick="appendValue('3')">3</button>
+<button onclick="appendValue('0')">0</button><br>
+<button onclick="appendValue('Math.sqrt(')">√</button>
+<button onclick="appendValue('Math.pow(')">^</button>
+<button onclick="appendValue('Math.sin(')">sin</button>
+<button onclick="appendValue('Math.cos(')">cos</button><br>
+<button onclick="startVoice()">🎙️ Voice</button>
+</div>
+
+<script>
+let display = document.getElementById("display");
+
+function appendValue(val) {
+display.value += val;
+}
+
+function clearDisplay() {
+display.value = "";
+}
+
+function calculate() {
+try {
+display.value = eval(display.value);
+} catch {
+display.value = "Error";
+}
+}
+
+function toggleDarkMode() {
+document.body.classList.toggle("dark-mode");
+}
+
+function startVoice() {
+const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+recognition.lang = 'hi-IN'; // Change to 'ur-PK' or 'en-US' as needed
+recognition.start();
+recognition.onresult = function(event) {
+let voiceInput = event.results[0][0].transcript;
+
+// Replace Hindi/Urdu math words with symbols
+voiceInput = voiceInput
+.replace(/जोड़|جمع/gi, '+')
+.replace(/घटाना|منفی/gi, '-')
+.replace(/गुणा|ضرب/gi, '*')
+.replace(/भाग|تقسیم/gi, '/')
+.replace(/पाँच|پانچ/gi, '5')
+.replace(/तीन|تین/gi, '3')
+.replace(/दो|دو/gi, '2')
+.replace(/सात|سات/gi, '7');
+
+display.value = voiceInput;
+calculate();
+};
+}
+</script>
+</body>
+</html>
